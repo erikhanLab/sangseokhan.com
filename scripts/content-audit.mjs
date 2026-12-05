@@ -127,7 +127,12 @@ const profile = await readText("src/pages/profile.html");
 const builtProfile = await readFile(routeFile("/profile/"), "utf8");
 const research = await readText("src/pages/research.html");
 const connection = await readText("src/pages/research-connection.html");
-if (!profile.includes('data-en="Doctoral Programme"') || !profile.includes('data-ja="博士後期課程"') || !profile.includes('data-en="(from April 2027)"')) errors.push(`/profile/: Kyoto education entry must use the programme name while retaining the future start date`);
+const kyotoEducation = profile.match(/<article\b[^>]*\bdata-timeline="kyoto"[^>]*>[\s\S]*?<\/article>/)?.[0] ?? "";
+if (!kyotoEducation.includes('data-en="Doctor of Philosophy" data-ja="博士"') ||
+    !kyotoEducation.includes('data-en="Civil and Earth Resources Engineering" data-ja="社会基盤工学専攻"') ||
+    !kyotoEducation.includes('data-en="(from April 2027)" data-ja="（2027年4月入学予定）"')) {
+  errors.push(`/profile/: Kyoto education entry must display the bilingual degree, field, and future start date`);
+}
 if (timeline.includes("Dean's International Excellence Scholarship")) errors.push(`/research/timeline/: use official 'Dean's International Excellence Award' naming`);
 if (timeline.includes("Certificate of Excellence in Reviewing")) errors.push(`/research/timeline/: reviewer recognition wording drifts from profile/source record`);
 if (research.includes("Research visit · RIMSE")) errors.push(`/research/: SNU appointment must be described as Visiting Researcher`);
