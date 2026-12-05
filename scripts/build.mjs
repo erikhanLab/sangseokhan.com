@@ -98,7 +98,7 @@ async function renderGeneratedContentPages() {
     if (page.shell?.header) html = html.replace("<!--SITE_STANDARD_HEADER-->", renderStandardHeader(person));
     if (page.shell?.nav) html = html.replace("<!--SITE_STANDARD_NAV-->", renderStandardNav(site, route.nav));
     if (page.shell?.footer) html = html.replace("<!--SITE_STANDARD_FOOTER-->", renderStandardFooter(person, site));
-    html = replaceTokens(html, { PERSON_NAME: person.name });
+    html = replaceTokens(html, personTokenValues());
     if (page.path === "/research/") {
       html = html.replace("<!--RESEARCH_JSONLD-->", `<script type="application/ld+json">${escJson(researchPageJsonLd(person))}</script>`);
     }
@@ -115,7 +115,7 @@ async function componentTemplate(name, values) {
 }
 
 function personTokenValues() {
-  const c = person.currentAppointment;
+  const appointment = person.upcomingAppointment;
   return {
     PERSON_NAME: person.name,
     PERSON_EMAIL: person.email,
@@ -129,20 +129,15 @@ function personTokenValues() {
     PROFILE_INTRO_1_JA: person.profile.introLine1.ja,
     PROFILE_INTRO_2_EN: person.profile.introLine2.en,
     PROFILE_INTRO_2_JA: person.profile.introLine2.ja,
-    CURRENT_ROLE_EN: c.role.en,
-    CURRENT_ROLE_JA: c.role.ja,
-    CURRENT_SHORT_EN: c.instituteShort.en,
-    CURRENT_SHORT_JA: c.instituteShort.ja,
-    CURRENT_INSTITUTE_EN: c.institute.en,
-    CURRENT_INSTITUTE_JA: c.institute.ja,
-    CURRENT_UNIVERSITY_EN: c.university.en,
-    CURRENT_UNIVERSITY_JA: c.university.ja,
-    CURRENT_PERIOD_EN: c.period.en,
-    CURRENT_PERIOD_JA: c.period.ja,
-    HOME_AFFIL_DESKTOP_EN: c.homeDesktop.en,
-    HOME_AFFIL_DESKTOP_JA: c.homeDesktop.ja,
-    HOME_AFFIL_MOBILE_EN: c.homeMobile.en,
-    HOME_AFFIL_MOBILE_JA: c.homeMobile.ja,
+    UPCOMING_ROLE_EN: appointment.role.en,
+    UPCOMING_ROLE_JA: appointment.role.ja,
+    UPCOMING_INSTITUTE_EN: appointment.institute.en,
+    UPCOMING_INSTITUTE_JA: appointment.institute.ja,
+    UPCOMING_UNIVERSITY_EN: appointment.university.en,
+    UPCOMING_UNIVERSITY_JA: appointment.university.ja,
+    UPCOMING_PERIOD_EN: appointment.period.en,
+    UPCOMING_PERIOD_JA: appointment.period.ja,
+    HOME_APPOINTMENT_ROLE_JA: appointment.homeRoleJa,
   };
 }
 
@@ -157,7 +152,7 @@ async function renderHome() {
   });
 
   const affiliation = await componentTemplate("home-affiliation", personTokenValues());
-  html = replaceBalancedElement(html, "div", hasClass("affiliation"), affiliation);
+  html = html.replace("<!--HOME_AFFILIATION-->", affiliation);
 
   const featured = publications.find((p) => p.slug === site.homeFeaturedPublication);
   if (!featured) throw new Error(`Home featured publication not found: ${site.homeFeaturedPublication}`);

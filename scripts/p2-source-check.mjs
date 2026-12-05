@@ -16,7 +16,11 @@ const generatedPages = await readJson("src/content/generated-pages.json");
 assert.equal(person.site, "https://sangseokhan.com");
 assert.ok(person.name && person.profilePath && person.email && person.image && person.homePortrait);
 assert.ok(person.profiles?.orcid && person.profiles?.googleScholar && person.profiles?.linkedin);
-assert.ok(person.currentAppointment?.role?.en && person.currentAppointment?.schemaAffiliation);
+const appointment = person.upcomingAppointment;
+assert.ok(appointment.homeRoleJa);
+for (const field of [appointment.role, appointment.institute, appointment.university, appointment.period]) {
+  assert.ok(field?.en && field?.ja, "upcoming appointment copy must be bilingual");
+}
 assert.ok(person.profile?.field?.en && person.profile?.introLine1?.en && person.profile?.introLine2?.en);
 assert.ok(site.homeFeaturedPublication && site.copyrightYear && site.lastUpdated?.en && site.footerField?.en);
 assert.equal(new Set(site.navigation.map((x) => x.key)).size, site.navigation.length, "navigation keys must be unique");

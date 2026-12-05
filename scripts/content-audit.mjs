@@ -130,9 +130,9 @@ const connection = await readText("src/pages/research-connection.html");
 if (!profile.includes('data-en="Doctoral Programme"') || !profile.includes('data-ja="博士後期課程"') || !profile.includes('data-en="(from April 2027)"')) errors.push(`/profile/: Kyoto education entry must use the programme name while retaining the future start date`);
 if (timeline.includes("Dean's International Excellence Scholarship")) errors.push(`/research/timeline/: use official 'Dean's International Excellence Award' naming`);
 if (timeline.includes("Certificate of Excellence in Reviewing")) errors.push(`/research/timeline/: reviewer recognition wording drifts from profile/source record`);
-if (research.includes("Research visit · RIMSE")) errors.push(`/research/: current SNU role must not be downgraded to a research visit`);
+if (research.includes("Research visit · RIMSE")) errors.push(`/research/: SNU appointment must be described as Visiting Researcher`);
 if (!connection.includes("Affiliations and titles are shown for context and may change over time.")) errors.push(`/research/connection/: title/affiliation staleness note missing`);
-if (!builtProfile.includes(person.currentAppointment.period.en)) errors.push(`/profile/: current appointment period drifted from person.json`);
+if (!builtProfile.includes(person.upcomingAppointment.period.en)) errors.push(`/profile/: upcoming appointment date drifted from person.json`);
 
 // 5) Bilingual authoring: paired data attributes must stay paired and substantive copy must not be empty.
 for (const page of generatedPages) {

@@ -89,6 +89,7 @@ export function homeJsonLd(person) {
 }
 
 export function profileJsonLd(person) {
+  const { role, university, period } = person.upcomingAppointment;
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -96,11 +97,7 @@ export function profileJsonLd(person) {
     inLanguage: "en",
     mainEntity: {
       ...researcherEntity(person),
-      jobTitle: person.currentAppointment.role.en,
-      affiliation: {
-        "@type": "Organization",
-        name: person.currentAppointment.schemaAffiliation,
-      },
+      description: `${role.en} at ${university.en} (${period.en}).`,
     },
   };
 }

@@ -182,6 +182,7 @@ const researchSchema = jsonLd(builtResearch).find((x) => x["@type"] === "AboutPa
 if (researchSchema?.url !== `${SITE}/research/` || researchSchema?.about?.length !== person.knowsAbout.length) errors.push(`/research/: structured AboutPage missing or inconsistent`);
 const home = await readFile(path.join(ROOT, "index.html"), "utf8");
 const profile = await readFile(path.join(ROOT, "profile", "index.html"), "utf8");
+const contact = await readFile(path.join(ROOT, "contact", "index.html"), "utf8");
 if (!jsonLd(home).some((x) => hasType(x, "WebSite")) || !jsonLd(home).some((x) => hasType(x, "Person"))) errors.push(`/: missing WebSite/Person JSON-LD`);
 if (!jsonLd(profile).some((x) => hasType(x, "ProfilePage"))) errors.push(`/profile/: missing ProfilePage JSON-LD`);
 const homePerson = jsonLd(home).flatMap((x) => x["@graph"] || []).find((x) => x["@type"] === "Person");
@@ -194,11 +195,19 @@ for (const entry of [homePerson, profilePerson]) {
 const pubIndexGraph = jsonLd(pubIndex).find((x) => x["@type"] === "CollectionPage");
 if (pubIndexGraph?.mainEntity?.numberOfItems !== publications.length) errors.push(`/publications/: ItemList cardinality mismatch`);
 if (pubIndexGraph?.mainEntity?.itemListElement?.length !== publications.length) errors.push(`/publications/: ItemList element count mismatch`);
-if (!home.includes(`mailto:${person.email}`) || !home.includes(person.currentAppointment.role.en)) errors.push(`/: person identity/current appointment drifted from src/content/person.json`);
+const { role, institute, university, period, homeRoleJa } = person.upcomingAppointment;
+for (const [route, html, values] of [
+  ["/", home, [role.en, homeRoleJa, university.en, university.ja, site.lastUpdated.en, site.lastUpdated.ja]],
+  ["/profile/", profile, [role.en, role.ja, university.en, university.ja, institute.en, institute.ja, period.en, period.ja]],
+  ["/contact/", contact, [role.en, role.ja, university.en, university.ja, period.en, period.ja]],
+]) {
+  if (!values.every((value) => html.includes(value))) errors.push(`${route}: bilingual site or upcoming appointment copy drifted from source`);
+}
+if (!home.includes(`mailto:${person.email}`)) errors.push(`/: email drifted from src/content/person.json`);
 const featured = publications.find((p) => p.slug === site.homeFeaturedPublication);
 if (!featured || !home.includes(`/publications/${featured.slug}/`) || !home.includes(featured.title) || (featured.doi && !home.includes(`https://doi.org/${featured.doi}`))) errors.push(`/: selected work drifted from canonical publication data`);
 for (const url of Object.values(person.profiles)) if (!profile.includes(url)) errors.push(`/profile/: missing canonical profile URL ${url}`);
-if (!profile.includes(`mailto:${person.email}`) || !profile.includes(person.currentAppointment.institute.en) || !profile.includes(person.currentAppointment.period.en)) errors.push(`/profile/: identity/current appointment drifted from src/content/person.json`);
+if (!profile.includes(`mailto:${person.email}`)) errors.push(`/profile/: email drifted from src/content/person.json`);
 
 const sitemap = await readFile(path.join(ROOT, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()).sort();
