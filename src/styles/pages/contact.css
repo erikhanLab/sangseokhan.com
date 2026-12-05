@@ -80,8 +80,9 @@
         }
 
         .contact-welcome {
-            max-width: 540px;
             margin: -2px 0 var(--flow-group);
+            padding-inline-start: 11px;
+            border-inline-start: 1px solid rgba(11, 31, 58, 0.2);
 
             font-size: var(--type-body);
             font-weight: 400;
@@ -1220,11 +1221,6 @@
             }
 
             .contact-welcome {
-                max-width: 100%;
-                width: 100%;
-                text-align: justify;
-                text-align-last: left;
-                text-justify: inter-word;
                 margin: -2px 0 22px;
 
                 font-size: var(--type-small);
@@ -1764,7 +1760,6 @@
   }
   .contact-email-meta {
     grid-area: note;
-    max-width: 360px;
     margin-top: 1px;
     font-size: var(--type-caption);
     line-height: 1.55;
@@ -1773,6 +1768,7 @@
   }
   .contact-enquiry-options {
     grid-area: reasons;
+    box-sizing: border-box;
     width: 100%;
     min-width: 0;
     margin: 0;
@@ -1866,18 +1862,6 @@
   .contact-profile-secondary { font-size: var(--type-caption); overflow-wrap: anywhere; }
 }
 
-/* v7 — tighter correspondence grid and quiet credential hierarchy.
-   The enquiry column remains within the textual column, never under the photo. */
-@media (min-width: 981px) {
-  .contact-email-block {
-    grid-template-columns: minmax(0, .93fr) minmax(195px, 1.07fr);
-    column-gap: 17px;
-    max-width: min(100%, 695px);
-  }
-  .contact-enquiry-options {
-    padding-left: 14px;
-  }
-}
 @media (min-width: 641px) {
   .contact-intro { margin-bottom: 16px; }
   .contact-profile-secondary,
@@ -1986,6 +1970,16 @@
   letter-spacing: 0.005em;
   color: rgba(77, 91, 108, 0.62);
   overflow-wrap: break-word;
+}
+@media (min-width: 981px) {
+  .contact-email-block,
+  .contact-profile {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    width: min(100%, 720px);
+  }
+  .contact-email-block { column-gap: 0; }
+  .contact-email-meta { margin-inline-end: 18px; }
+  .contact-enquiry-options { padding-inline-start: 20px; }
 }
 @media (max-width: 640px) {
   .contact-profile {
